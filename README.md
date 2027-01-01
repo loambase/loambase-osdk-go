@@ -43,13 +43,9 @@ type Equipment struct {
 }
 
 func main() {
-	client, err := osdk.NewClient(osdk.Config{
-		BaseURL:     "http://127.0.0.1:8080",
-		Token:       "pat_xxx",
-		WorkspaceID: "ws_tck_standard",
-		TenantID:    "tenant-1",
-		Timeout:     30 * time.Second,
-	})
+	// Recommended for production: reads LOAMBASE_BASE_URL, LOAMBASE_WORKSPACE_ID,
+	// LOAMBASE_CLIENT_ID + LOAMBASE_CLIENT_SECRET (OAuth2 Service Principal) or LOAMBASE_TOKEN (local dev PAT).
+	client, err := osdk.NewClientFromEnv()
 	if err != nil {
 		log.Fatal(err)
 	}

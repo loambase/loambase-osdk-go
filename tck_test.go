@@ -405,7 +405,7 @@ func stringVal(v any) string {
 	}
 }
 
-// TCK-01: PAT & Service Principal Auth + X-Workspace-Id / X-Tenant-Id + 401/403 parsing.
+// TCK-01: PAT & Service Principal Auth + X-Workspace-Id + 401/403 parsing (no X-Tenant-Id).
 func TestTCK01_AuthHeadersErrorsAndServicePrincipalCaching(t *testing.T) {
 	ms := newTCKMockServer(t)
 	ctx := context.Background()
@@ -414,7 +414,6 @@ func TestTCK01_AuthHeadersErrorsAndServicePrincipalCaching(t *testing.T) {
 		BaseURL:        ms.server.URL,
 		Token:          "pat-valid-token",
 		WorkspaceID:    "ws_tck_standard",
-		TenantID:       "tenant-1",
 		DefaultHeaders: map[string]string{"X-Custom-Client": "go-tck"},
 	})
 	if err != nil {
@@ -435,8 +434,8 @@ func TestTCK01_AuthHeadersErrorsAndServicePrincipalCaching(t *testing.T) {
 	if req.Headers.Get("X-Workspace-Id") != "ws_tck_standard" {
 		t.Fatalf("missing/wrong X-Workspace-Id: %q", req.Headers.Get("X-Workspace-Id"))
 	}
-	if req.Headers.Get("X-Tenant-Id") != "tenant-1" {
-		t.Fatalf("missing/wrong X-Tenant-Id: %q", req.Headers.Get("X-Tenant-Id"))
+	if req.Headers.Get("X-Tenant-Id") != "" {
+		t.Fatalf("unexpected X-Tenant-Id header: %q", req.Headers.Get("X-Tenant-Id"))
 	}
 	if req.Headers.Get("X-Custom-Client") != "go-tck" {
 		t.Fatalf("missing DefaultHeaders: %q", req.Headers.Get("X-Custom-Client"))
@@ -479,7 +478,6 @@ func TestTCK01_AuthHeadersErrorsAndServicePrincipalCaching(t *testing.T) {
 		ClientID:     "sp-client-01",
 		ClientSecret: "sp-secret-xyz",
 		Scope:        "ontology:read",
-		TenantID:     "tenant-1",
 		RefreshSkew:  60 * time.Second,
 	})
 	if err != nil {
@@ -495,7 +493,6 @@ func TestTCK01_AuthHeadersErrorsAndServicePrincipalCaching(t *testing.T) {
 		BaseURL:       ms.server.URL,
 		TokenProvider: sp,
 		WorkspaceID:   "ws_tck_standard",
-		TenantID:      "tenant-1",
 	})
 	if err != nil {
 		t.Fatalf("NewClient(SP): %v", err)

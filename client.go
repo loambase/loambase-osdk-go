@@ -45,7 +45,6 @@ type ServicePrincipalConfig struct {
 	ClientID     string
 	ClientSecret string
 	Scope        string
-	TenantID     string
 	HTTPClient   *http.Client
 	RefreshSkew  time.Duration
 }
@@ -57,7 +56,6 @@ type ServicePrincipalTokenProvider struct {
 	clientID     string
 	clientSecret string
 	scope        string
-	tenantID     string
 	httpClient   *http.Client
 	refreshSkew  time.Duration
 	now          func() time.Time
@@ -96,7 +94,6 @@ func NewServicePrincipalTokenProvider(cfg ServicePrincipalConfig) (*ServicePrinc
 		clientID:     cfg.ClientID,
 		clientSecret: cfg.ClientSecret,
 		scope:        strings.TrimSpace(cfg.Scope),
-		tenantID:     strings.TrimSpace(cfg.TenantID),
 		httpClient:   httpClient,
 		refreshSkew:  skew,
 		now:          time.Now,
@@ -142,9 +139,6 @@ func (p *ServicePrincipalTokenProvider) Token(ctx context.Context) (string, erro
 	}
 	req.Header.Set("Content-Type", "application/x-www-form-urlencoded")
 	req.Header.Set("Accept", "application/json")
-	if p.tenantID != "" {
-		req.Header.Set("X-Tenant-Id", p.tenantID)
-	}
 
 	resp, err := p.httpClient.Do(req)
 	if err != nil {
@@ -199,7 +193,6 @@ type Config struct {
 	Token               string
 	TokenProvider       TokenProvider
 	WorkspaceID         string
-	TenantID            string
 	HTTPClient          *http.Client
 	Timeout             time.Duration
 	DefaultHeaders      map[string]string
@@ -214,7 +207,6 @@ type Client struct {
 	baseURL             string
 	tokenProvider       TokenProvider
 	workspaceID         string
-	tenantID            string
 	httpClient          *http.Client
 	defaultHeaders      map[string]string
 	retry               resolvedRetryConfig
@@ -266,7 +258,6 @@ func NewClient(cfg Config) (*Client, error) {
 		baseURL:             baseURL,
 		tokenProvider:       provider,
 		workspaceID:         strings.TrimSpace(cfg.WorkspaceID),
-		tenantID:            strings.TrimSpace(cfg.TenantID),
 		httpClient:          httpClient,
 		defaultHeaders:      headersCopy,
 		retry:               resolveRetryConfig(cfg),
@@ -291,9 +282,6 @@ func (c *Client) BaseURL() string { return c.baseURL }
 
 // WorkspaceID returns the configured workspace ID header value.
 func (c *Client) WorkspaceID() string { return c.workspaceID }
-
-// TenantID returns the configured tenant ID header value.
-func (c *Client) TenantID() string { return c.tenantID }
 
 // Actions returns the Action 2PC lifecycle sub-client.
 func (c *Client) Actions() *ActionClient { return c.actions }
@@ -539,9 +527,6 @@ func (c *Client) doJSON(
 		}
 		if c.workspaceID != "" && req.Header.Get("X-Workspace-Id") == "" {
 			req.Header.Set("X-Workspace-Id", c.workspaceID)
-		}
-		if c.tenantID != "" && req.Header.Get("X-Tenant-Id") == "" {
-			req.Header.Set("X-Tenant-Id", c.tenantID)
 		}
 		if c.tokenProvider != nil && req.Header.Get("Authorization") == "" {
 			tok, err := c.tokenProvider.Token(ctx)

@@ -274,7 +274,7 @@ func sleepWithContext(ctx context.Context, d time.Duration) error {
 //   - LOAMBASE_BASE_URL (or LOAMBASE_URL)
 //   - LOAMBASE_TOKEN (or LOAMBASE_API_TOKEN)
 //   - LOAMBASE_CLIENT_ID, LOAMBASE_CLIENT_SECRET, LOAMBASE_TOKEN_URL, LOAMBASE_OAUTH_SCOPE
-//   - LOAMBASE_WORKSPACE_ID, LOAMBASE_TENANT_ID
+//   - LOAMBASE_WORKSPACE_ID
 //   - LOAMBASE_TIMEOUT_MS (or LOAMBASE_TIMEOUT)
 //   - LOAMBASE_MAX_RETRIES
 func NewClientFromEnv(opts ...func(*Config)) (*Client, error) {
@@ -299,7 +299,6 @@ func NewClientFromLookup(lookup func(string) string, opts ...func(*Config)) (*Cl
 		BaseURL:     get("LOAMBASE_BASE_URL", "LOAMBASE_URL"),
 		Token:       get("LOAMBASE_TOKEN", "LOAMBASE_API_TOKEN"),
 		WorkspaceID: get("LOAMBASE_WORKSPACE_ID"),
-		TenantID:    get("LOAMBASE_TENANT_ID"),
 	}
 
 	if msRaw := get("LOAMBASE_TIMEOUT_MS"); msRaw != "" {
@@ -347,7 +346,6 @@ func NewClientFromLookup(lookup func(string) string, opts ...func(*Config)) (*Cl
 				ClientID:     clientID,
 				ClientSecret: clientSecret,
 				Scope:        get("LOAMBASE_OAUTH_SCOPE", "LOAMBASE_SCOPE"),
-				TenantID:     cfg.TenantID,
 				HTTPClient:   cfg.HTTPClient,
 			})
 			if err != nil {

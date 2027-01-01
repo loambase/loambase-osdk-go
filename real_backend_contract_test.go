@@ -326,7 +326,6 @@ func TestRealBackendDecisionAndWorkflowContracts(t *testing.T) {
 		"LOAMBASE_BASE_URL":      srv.URL,
 		"LOAMBASE_CLIENT_ID":     "sp_1",
 		"LOAMBASE_CLIENT_SECRET": "sec_1",
-		"LOAMBASE_TENANT_ID":     "tenant_real",
 		"LOAMBASE_WORKSPACE_ID":  "ws_real",
 	}
 	client, err := NewClientFromLookup(func(k string) string { return env[k] })
@@ -341,8 +340,8 @@ func TestRealBackendDecisionAndWorkflowContracts(t *testing.T) {
 	if err != nil {
 		t.Fatalf("Decision.Evaluate: %v", err)
 	}
-	if lastTokenCT != "application/x-www-form-urlencoded" || lastTokenTenant != "tenant_real" {
-		t.Fatalf("SP token headers wrong: ct=%q tenant=%q", lastTokenCT, lastTokenTenant)
+	if lastTokenCT != "application/x-www-form-urlencoded" || lastTokenTenant != "" {
+		t.Fatalf("SP token headers wrong: ct=%q unexpectedTenant=%q", lastTokenCT, lastTokenTenant)
 	}
 	overrides, _ := lastDecisionReq["evidenceOverrides"].(map[string]any)
 	if overrides == nil || overrides["spindleTempC"] == nil {

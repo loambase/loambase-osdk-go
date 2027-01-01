@@ -722,18 +722,17 @@ func TestNewClientFromLookupAndVerifySchema(t *testing.T) {
 		"LOAMBASE_BASE_URL":     "https://api.example.com/",
 		"LOAMBASE_TOKEN":        "pat-from-env",
 		"LOAMBASE_WORKSPACE_ID": "ws_env",
-		"LOAMBASE_TENANT_ID":    "tenant_env",
 		"LOAMBASE_TIMEOUT_MS":   "15000",
 		"LOAMBASE_MAX_RETRIES":  "3",
 	}
 	c, err := NewClientFromLookup(func(k string) string { return env[k] }, func(cfg *Config) {
-		cfg.TenantID = "tenant_override"
+		cfg.WorkspaceID = "ws_override"
 	})
 	if err != nil {
 		t.Fatalf("NewClientFromLookup PAT: %v", err)
 	}
-	if c.BaseURL() != "https://api.example.com" || c.WorkspaceID() != "ws_env" || c.TenantID() != "tenant_override" {
-		t.Fatalf("unexpected client config: base=%q ws=%q tenant=%q", c.BaseURL(), c.WorkspaceID(), c.TenantID())
+	if c.BaseURL() != "https://api.example.com" || c.WorkspaceID() != "ws_override" {
+		t.Fatalf("unexpected client config: base=%q ws=%q", c.BaseURL(), c.WorkspaceID())
 	}
 	if c.retry.maxRetries != 3 {
 		t.Fatalf("expected maxRetries=3, got %d", c.retry.maxRetries)
